@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { lookupReservation, requestReservationCancel } from "@/api/reservation";
+import { formatDate } from "@/utils/date";
 
 const reservationStatusMap = {
   PENDING: {
@@ -44,6 +45,8 @@ export default function ReservationLookupPage() {
   });
 
   const handleLookup = () => {
+    cancelMutation.reset();
+
     if (!reservationNumber || !phoneNumber) {
       alert("예약번호와 전화번호를 입력해 주세요.");
       return;
@@ -56,6 +59,14 @@ export default function ReservationLookupPage() {
   };
 
   const reservation = lookupMutation.data;
+
+  const cancelable =
+    reservation?.status === "PENDING" || reservation?.status === "CONFIRMED";
+
+  // 이용 시작일부터는 서버에서 취소 요청을 받지 않음
+  const started = reservation
+    ? reservation.checkIn <= formatDate(new Date())
+    : false;
 
   const statusInfo = reservation
     ? reservationStatusMap[
@@ -142,8 +153,20 @@ export default function ReservationLookupPage() {
             <p>예약금: {reservation.depositAmount.toLocaleString()}원</p>
           </div>
 
-          {(reservation.status === "PENDING" ||
-            reservation.status === "CONFIRMED") && (
+          {cancelable && started && (
+            <p className="mt-6 text-center text-sm text-gray-500">
+              이용 시작일부터는 온라인으로 취소를 요청할 수 없습니다. 펜션으로
+              직접 문의해 주세요.
+            </p>
+          )}
+
+          {cancelMutation.isError && (
+            <p role="alert" className="mt-5 text-center text-sm text-red-500">
+              취소 요청에 실패했습니다. 예약을 다시 조회한 뒤 시도해 주세요.
+            </p>
+          )}
+
+          {cancelable && !started && (
             <button
               type="button"
               onClick={() => cancelMutation.mutate()}

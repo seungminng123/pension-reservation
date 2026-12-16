@@ -96,6 +96,15 @@ export const cancelAdminReservation = async (reservationId: number) => {
   return response.data;
 };
 
+// 취소 요청 거절
+export const rejectAdminCancelRequest = async (reservationId: number) => {
+  const response = await api.patch<ReservationStatusResponse>(
+    `/api/v1/admin/reservations/${reservationId}/cancel-request/reject`,
+  );
+
+  return response.data;
+};
+
 // 관리자 객실 목록 조회
 export const getAdminRooms = async () => {
   const response = await api.get<AdminRoom[]>("/api/v1/admin/rooms");
