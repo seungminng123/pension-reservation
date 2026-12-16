@@ -20,7 +20,8 @@ import static org.mockito.Mockito.when;
 class ReservationCalendarTests {
     private final ReservationRepository repository = mock(ReservationRepository.class);
     private final ReservationService service = new ReservationService(
-            repository, mock(RoomRepository.class), mock(RoomDailyPriceService.class)
+            repository, mock(RoomRepository.class), mock(RoomDailyPriceService.class),
+            mock(ReservationPeriodPolicy.class)
     );
 
     @Test
