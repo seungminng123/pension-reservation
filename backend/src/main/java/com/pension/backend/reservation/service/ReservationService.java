@@ -37,6 +37,9 @@ public class ReservationService {
     private final RoomDailyPriceService
             roomDailyPriceService;
 
+    private final ReservationPeriodPolicy
+            reservationPeriodPolicy;
+
     @Value("${reservation.deposit-amount}")
     private Long depositAmount;
 
@@ -45,7 +48,7 @@ public class ReservationService {
     public ReservationResponse createReservation(
             ReservationCreateRequest request
     ) {
-        validateDate(
+        reservationPeriodPolicy.validate(
                 request.getCheckIn(),
                 request.getCheckOut()
         );
@@ -61,6 +64,12 @@ public class ReservationService {
                                                 "객실을 찾을 수 없습니다."
                                         )
                         );
+
+        reservationPeriodPolicy.validateLength(
+                room.getType(),
+                request.getCheckIn(),
+                request.getCheckOut()
+        );
 
         if (!room.isSaleEnabled()) {
             throw new IllegalStateException(
@@ -644,41 +653,6 @@ public class ReservationService {
                                         "예약 정보를 찾을 수 없습니다."
                                 )
                 );
-    }
-
-    // 날짜 검증
-    private void validateDate(
-            LocalDate checkIn,
-            LocalDate checkOut
-    ) {
-        if (
-                checkIn == null ||
-                        checkOut == null
-        ) {
-            throw new IllegalArgumentException(
-                    "체크인과 체크아웃 날짜를 입력해 주세요."
-            );
-        }
-
-        if (
-                !checkOut.isAfter(
-                        checkIn
-                )
-        ) {
-            throw new IllegalArgumentException(
-                    "체크아웃 날짜는 체크인 날짜보다 이후여야 합니다."
-            );
-        }
-
-        if (
-                checkIn.isBefore(
-                        LocalDate.now()
-                )
-        ) {
-            throw new IllegalArgumentException(
-                    "지난 날짜에는 예약할 수 없습니다."
-            );
-        }
     }
 
     // 예약번호 생성

@@ -5,6 +5,7 @@ import com.pension.backend.price.service.RoomDailyPriceService;
 import com.pension.backend.reservation.entity.Reservation;
 import com.pension.backend.reservation.entity.ReservationStatus;
 import com.pension.backend.reservation.repository.ReservationRepository;
+import com.pension.backend.reservation.service.ReservationPeriodPolicy;
 import com.pension.backend.room.dto.*;
 import com.pension.backend.room.entity.Room;
 import com.pension.backend.room.entity.RoomImage;
@@ -46,6 +47,9 @@ public class RoomService {
 
     private final RoomImageRepository
             roomImageRepository;
+
+    private final ReservationPeriodPolicy
+            reservationPeriodPolicy;
 
     // 사용자 객실 목록
     public List<RoomListResponse> getRooms() {
@@ -213,7 +217,7 @@ public class RoomService {
             LocalDate checkOut,
             int quantity
     ) {
-        validateDate(
+        reservationPeriodPolicy.validate(
                 checkIn,
                 checkOut
         );
@@ -226,6 +230,12 @@ public class RoomService {
 
         Room room =
                 findRoom(roomId);
+
+        reservationPeriodPolicy.validateLength(
+                room.getType(),
+                checkIn,
+                checkOut
+        );
 
         if (
                 !room.isSaleEnabled()
@@ -890,7 +900,7 @@ public class RoomService {
             LocalDate checkIn,
             LocalDate checkOut
     ) {
-        validateDate(
+        reservationPeriodPolicy.validate(
                 checkIn,
                 checkOut
         );
@@ -937,40 +947,5 @@ public class RoomService {
                         }
                 )
                 .toList();
-    }
-    // 날짜 검증
-    private void validateDate(
-            LocalDate checkIn,
-            LocalDate checkOut
-    ) {
-        if (
-                checkIn == null ||
-                        checkOut == null
-        ) {
-            throw new IllegalArgumentException(
-                    "체크인과 체크아웃 날짜를 입력해 주세요."
-            );
-        }
-
-        if (
-                !checkOut.isAfter(
-                        checkIn
-                )
-        ) {
-            throw new IllegalArgumentException(
-                    "체크아웃 날짜는 체크인 날짜보다 이후여야 합니다."
-            );
-        }
-
-        if (
-                checkIn.isBefore(
-                        LocalDate.now()
-                )
-        ) {
-            throw new IllegalArgumentException(
-                    "지난 날짜에는 예약할 수 없습니다."
-            );
-        }
-
     }
 }
