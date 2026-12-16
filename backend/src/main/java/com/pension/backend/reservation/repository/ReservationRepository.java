@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,8 +80,8 @@ public interface ReservationRepository
 
     // 정산 조회
     List<Reservation>
-    findAllByStatusAndConfirmedAtGreaterThanEqualAndConfirmedAtLessThanOrderByConfirmedAtAsc(
-            ReservationStatus status,
+    findAllByStatusInAndConfirmedAtGreaterThanEqualAndConfirmedAtLessThanOrderByConfirmedAtAsc(
+            Collection<ReservationStatus> statuses,
             LocalDateTime startDateTime,
             LocalDateTime endDateTime
     );

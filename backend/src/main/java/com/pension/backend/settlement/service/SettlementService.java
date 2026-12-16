@@ -218,9 +218,13 @@ public class SettlementService {
             LocalDateTime start,
             LocalDateTime end
     ) {
+        // 취소 요청은 관리자가 승인하기 전까지 매출에 포함
         return reservationRepository
-                .findAllByStatusAndConfirmedAtGreaterThanEqualAndConfirmedAtLessThanOrderByConfirmedAtAsc(
-                        ReservationStatus.CONFIRMED,
+                .findAllByStatusInAndConfirmedAtGreaterThanEqualAndConfirmedAtLessThanOrderByConfirmedAtAsc(
+                        List.of(
+                                ReservationStatus.CONFIRMED,
+                                ReservationStatus.CANCEL_REQUESTED
+                        ),
                         start,
                         end
                 );

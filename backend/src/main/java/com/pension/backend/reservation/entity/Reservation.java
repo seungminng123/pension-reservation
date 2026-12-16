@@ -132,7 +132,9 @@ public class Reservation {
     }
 
     // 취소 요청
-    public void requestCancel() {
+    public void requestCancel(
+            LocalDate today
+    ) {
 
         if (
                 status ==
@@ -144,12 +146,38 @@ public class Reservation {
         }
 
         if (
+                status ==
+                        ReservationStatus.CANCEL_REQUESTED
+        ) {
+            return;
+        }
+
+        if (!today.isBefore(checkIn)) {
+            throw new IllegalStateException(
+                    "이용 시작일부터는 취소를 요청할 수 없습니다."
+            );
+        }
+
+        status =
+                ReservationStatus.CANCEL_REQUESTED;
+    }
+
+    // 취소 요청 거절 (확정 이력이 있으면 확정, 없으면 입금 대기로 복원)
+    public void rejectCancelRequest() {
+
+        if (
                 status !=
                         ReservationStatus.CANCEL_REQUESTED
         ) {
-            status =
-                    ReservationStatus.CANCEL_REQUESTED;
+            throw new IllegalStateException(
+                    "취소 요청 상태의 예약만 거절할 수 있습니다."
+            );
         }
+
+        status =
+                confirmedAt == null
+                        ? ReservationStatus.PENDING
+                        : ReservationStatus.CONFIRMED;
     }
 
     // 예약 확정
