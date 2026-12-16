@@ -9,6 +9,7 @@ import { createReservation } from "@/api/reservation";
 import RoomImageGallery from "@/components/room/RoomImageGallery";
 
 import { formatDate, isValidDate } from "@/utils/date";
+import { getLastCheckIn, getLastCheckOut } from "@/utils/reservationPeriod";
 
 export default function RoomDetailPage() {
   const queryClient = useQueryClient();
@@ -28,7 +29,9 @@ export default function RoomDetailPage() {
     isValidDate(checkIn) &&
     isValidDate(checkOut) &&
     checkIn >= formatDate(new Date()) &&
-    checkOut > checkIn;
+    checkIn <= getLastCheckIn() &&
+    checkOut > checkIn &&
+    checkOut <= getLastCheckOut(checkIn);
 
   const [guestCount, setGuestCount] = useState(1);
 

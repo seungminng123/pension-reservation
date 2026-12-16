@@ -3,6 +3,12 @@
 import MonthNavigation from "@/components/common/MonthNavigation";
 
 import { addDays, formatDate, monthDates } from "@/utils/date";
+import {
+  getLastCheckIn,
+  getLastCheckOut,
+  MAX_ADVANCE_DAYS,
+  MAX_ROOM_NIGHTS,
+} from "@/utils/reservationPeriod";
 
 import type { RoomType } from "@/types/room";
 
@@ -24,6 +30,12 @@ export default function ReservationDateCalendar({
   const [month, setMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
+
+  // 체크아웃 선택 중에는 최대 숙박일, 그 외에는 예약 가능 기간까지만 선택
+  const lastDate =
+    type === "ROOM" && checkIn && !checkOut
+      ? getLastCheckOut(checkIn)
+      : getLastCheckIn();
 
   const selectDate = (date: string) => {
     // 평상은 날짜 1개만 선택
@@ -62,9 +74,9 @@ export default function ReservationDateCalendar({
   const guideText =
     type === "ROOM"
       ? checkIn && !checkOut
-        ? "체크아웃 날짜를 선택해 주세요."
-        : "체크인 날짜를 선택해 주세요."
-      : "평상 이용 날짜를 선택해 주세요.";
+        ? `체크아웃 날짜를 선택해 주세요. (최대 ${MAX_ROOM_NIGHTS}박)`
+        : `체크인 날짜를 선택해 주세요. (오늘부터 ${MAX_ADVANCE_DAYS}일 이내)`
+      : `평상 이용 날짜를 선택해 주세요. (오늘부터 ${MAX_ADVANCE_DAYS}일 이내)`;
 
   return (
     <section
@@ -75,6 +87,7 @@ export default function ReservationDateCalendar({
         month={month}
         onChange={setMonth}
         previousDisabled={formatDate(month).slice(0, 7) <= today.slice(0, 7)}
+        nextDisabled={formatDate(month).slice(0, 7) >= lastDate.slice(0, 7)}
       />
 
       <p className="my-4 text-sm text-gray-500" aria-live="polite">
@@ -121,7 +134,7 @@ export default function ReservationDateCalendar({
               type="button"
               aria-label={date}
               aria-pressed={isSelected}
-              disabled={date < today}
+              disabled={date < today || date > lastDate}
               onClick={() => selectDate(date)}
               className={`min-h-12 min-w-0 rounded-xl text-sm sm:min-h-16 disabled:text-gray-300 ${
                 endpoint || isPyeongsangSelected
