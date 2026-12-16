@@ -261,4 +261,23 @@ public class AdminReservationController {
                         reservationId
                 );
     }
+
+    // 취소 요청 거절
+    @Operation(
+            summary = "취소 요청 거절",
+            description = "취소 요청을 거절하고 예약을 이전 상태로 되돌립니다. 확정 이력이 있으면 CONFIRMED, 없으면 PENDING으로 복원합니다."
+    )
+    @PatchMapping(
+            "/{reservationId}/cancel-request/reject"
+    )
+    public ReservationStatusResponse
+    rejectCancelRequest(
+            @PathVariable
+            Long reservationId
+    ) {
+        return reservationService
+                .rejectCancelRequest(
+                        reservationId
+                );
+    }
 }

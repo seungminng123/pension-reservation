@@ -5,6 +5,7 @@ import {
   getAdminReservation,
   confirmAdminReservation,
   cancelAdminReservation,
+  rejectAdminCancelRequest,
   updateAdminReservationMemo,
 } from "@/api/admin";
 import Modal from "@/components/common/Modal";
@@ -24,9 +25,9 @@ export default function ReservationDetailDrawer({
     queryKey: ["adminReservation", reservationId],
     queryFn: () => getAdminReservation(reservationId),
   });
-  const [action, setAction] = useState<"confirm" | "cancel" | "discard" | null>(
-    null,
-  );
+  const [action, setAction] = useState<
+    "confirm" | "cancel" | "reject" | "discard" | null
+  >(null);
   const [payment, setPayment] = useState<PaymentMethod | null>(null);
   const [memo, setMemo] = useState<string | null>(null);
   const data = query.data;
@@ -49,11 +50,16 @@ export default function ReservationDetailDrawer({
   };
   const update = useMutation({
     mutationFn: async (
-      request: { kind: "confirm"; payment: PaymentMethod } | { kind: "cancel" },
+      request:
+        | { kind: "confirm"; payment: PaymentMethod }
+        | { kind: "cancel" }
+        | { kind: "reject" },
     ) =>
       request.kind === "confirm"
         ? confirmAdminReservation(reservationId, request.payment)
-        : cancelAdminReservation(reservationId),
+        : request.kind === "reject"
+          ? rejectAdminCancelRequest(reservationId)
+          : cancelAdminReservation(reservationId),
     onSuccess: async () => {
       await refresh();
       setAction(null);
@@ -200,6 +206,19 @@ export default function ReservationDetailDrawer({
                   예약 확정
                 </button>
               )}
+              {data.status === "CANCEL_REQUESTED" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    update.reset();
+                    setAction("reject");
+                  }}
+                  className="min-h-11 flex-1 rounded-lg border border-slate-300 px-4 text-sm font-semibold disabled:opacity-40"
+                >
+                  취소 요청 거절
+                </button>
+              )}
               {data.status !== "CANCELED" && (
                 <button
                   type="button"
@@ -211,7 +230,7 @@ export default function ReservationDetailDrawer({
                   className="min-h-11 flex-1 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 disabled:opacity-40"
                 >
                   {data.status === "CANCEL_REQUESTED"
-                    ? "취소 요청 처리"
+                    ? "취소 요청 승인"
                     : "예약 취소"}
                 </button>
               )}
@@ -226,7 +245,9 @@ export default function ReservationDetailDrawer({
               ? "예약 확정"
               : action === "cancel"
                 ? "예약 취소"
-                : "메모 변경사항"
+                : action === "reject"
+                  ? "취소 요청 거절"
+                  : "메모 변경사항"
           }
           busy={busy}
           onClose={() => setAction(null)}
@@ -236,7 +257,9 @@ export default function ReservationDetailDrawer({
               ? "정말 예약을 확정하시겠습니까? 입금 내역을 확인하고 결제 수단을 선택해 주세요."
               : action === "cancel"
                 ? "예약을 취소하면 해당 예약의 수량이 반환되어 다시 예약할 수 있습니다. 정말 취소하시겠습니까?"
-                : "저장하지 않은 메모가 있습니다. 변경사항을 버리고 닫으시겠습니까?"}
+                : action === "reject"
+                  ? `취소 요청을 거절하고 예약을 '${data?.confirmedAt ? "예약 확정" : "입금 확인 대기"}' 상태로 되돌립니다. 예약자에게 알림이 가지 않으니 직접 연락해 주세요.`
+                  : "저장하지 않은 메모가 있습니다. 변경사항을 버리고 닫으시겠습니까?"}
           </p>
           {data && action !== "discard" && (
             <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm font-medium">
@@ -285,6 +308,7 @@ export default function ReservationDetailDrawer({
               onClick={() => {
                 if (action === "discard") onClose();
                 else if (action === "cancel") update.mutate({ kind: "cancel" });
+                else if (action === "reject") update.mutate({ kind: "reject" });
                 else if (payment) update.mutate({ kind: "confirm", payment });
               }}
               className={`min-h-11 flex-1 rounded-lg px-3 font-medium text-white disabled:opacity-40 ${action === "cancel" ? "bg-red-700" : "bg-slate-900"}`}
@@ -295,7 +319,9 @@ export default function ReservationDetailDrawer({
                   ? "예약 확정"
                   : action === "cancel"
                     ? "예약 취소"
-                    : "버리고 닫기"}
+                    : action === "reject"
+                      ? "요청 거절"
+                      : "버리고 닫기"}
             </button>
           </div>
         </Modal>

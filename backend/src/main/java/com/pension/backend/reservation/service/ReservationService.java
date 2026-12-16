@@ -20,6 +20,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -225,7 +226,12 @@ public class ReservationService {
                                         )
                         );
 
-        reservation.requestCancel();
+        // 서버 시간대와 관계없이 한국 날짜를 기준으로 판단
+        reservation.requestCancel(
+                LocalDate.now(
+                        ZoneId.of("Asia/Seoul")
+                )
+        );
 
         return new ReservationStatusResponse(
                 reservation
@@ -556,6 +562,24 @@ public class ReservationService {
                 );
 
         reservation.cancel();
+
+        return new ReservationStatusResponse(
+                reservation
+        );
+    }
+
+    // 관리자 취소 요청 거절
+    @Transactional
+    public ReservationStatusResponse
+    rejectCancelRequest(
+            Long reservationId
+    ) {
+        Reservation reservation =
+                findReservation(
+                        reservationId
+                );
+
+        reservation.rejectCancelRequest();
 
         return new ReservationStatusResponse(
                 reservation
