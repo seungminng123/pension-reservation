@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-5">
+    <main className="admin-shell flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-5">
       <section className="w-full max-w-md rounded-2xl border bg-white p-5 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold">관리자 로그인</h1>
 
@@ -49,9 +49,15 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <div>
-            <label className="mb-2 block text-sm font-medium">관리자 ID</label>
+            <label
+              htmlFor="admin-id"
+              className="mb-2 block text-sm font-medium"
+            >
+              관리자 ID
+            </label>
 
             <input
+              id="admin-id"
               value={loginId}
               onChange={(event) => setLoginId(event.target.value)}
               className="min-w-0 w-full rounded-xl border px-4 py-3 outline-none focus:border-black"
@@ -60,9 +66,15 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium">비밀번호</label>
+            <label
+              htmlFor="admin-password"
+              className="mb-2 block text-sm font-medium"
+            >
+              비밀번호
+            </label>
 
             <input
+              id="admin-password"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -80,7 +92,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loginMutation.isPending}
-            className="w-full rounded-xl bg-black py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl min-h-14 bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
           >
             {loginMutation.isPending ? "로그인 중..." : "로그인"}
           </button>
