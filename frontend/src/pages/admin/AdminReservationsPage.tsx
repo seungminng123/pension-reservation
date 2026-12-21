@@ -152,9 +152,21 @@ export default function AdminReservationsPage() {
   const [selected, setSelected] = useState<number | null>(null);
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold tracking-tight">
-        {calendar ? "예약 달력" : "예약 손님 찾기"}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold tracking-tight">
+          {calendar ? "예약 달력" : "예약 손님 찾기"}
+        </h2>
+        <Link
+          className="hidden min-h-14 items-center rounded-xl border border-slate-300 bg-white px-5 font-bold lg:flex"
+          to={
+            calendar
+              ? "/admin/reservations"
+              : "/admin/reservations?view=calendar"
+          }
+        >
+          {calendar ? "예약 손님 찾기" : "달력 보기"}
+        </Link>
+      </div>
       {calendar ? (
         <AdminReservationCalendar
           key={date}

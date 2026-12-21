@@ -27,20 +27,20 @@ const links = [
   { to: "/admin/reservations", label: "예약 관리", icon: CalendarDays },
   { to: "/admin/rooms", label: "객실 관리", icon: BedDouble, end: true },
   { to: "/admin/pricing", label: "가격 관리", icon: Tags },
-  { to: "/admin/settlements", label: "정산 관리", icon: WalletCards },
+  { to: "/admin/settlements", label: "매출 확인", icon: WalletCards },
 ];
 
 const mobileLinks = [
-  { to: "/admin", label: "?", icon: House },
-  { to: "/admin/reservations?view=calendar", label: "??", icon: CalendarDays },
-  { to: "/admin/reservations", label: "??", icon: ClipboardList },
-  { to: "/admin/manage", label: "??", icon: Settings },
+  { to: "/admin", label: "홈", icon: House },
+  { to: "/admin/reservations?view=calendar", label: "달력", icon: CalendarDays },
+  { to: "/admin/reservations", label: "예약", icon: ClipboardList },
+  { to: "/admin/manage", label: "관리", icon: Settings },
 ];
 
 export function AdminManagementPage() {
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-bold">?? ??</h2>
+      <h2 className="text-2xl font-bold">펜션 관리</h2>
       {links.slice(2).map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
@@ -64,15 +64,15 @@ function MobileMenu() {
     (params.has("date") && !params.has("status"));
   const active =
     pathname === "/admin" || pathname === "/admin/"
-      ? "?"
+      ? "홈"
       : pathname.startsWith("/admin/reservations")
         ? calendar
-          ? "??"
-          : "??"
-        : "??";
+          ? "달력"
+          : "예약"
+        : "관리";
   return (
     <nav
-      aria-label="?? ??"
+      aria-label="하단 메뉴"
       className="admin-tabs fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white lg:hidden"
     >
       {mobileLinks.map(({ to, label, icon: Icon }) => (
