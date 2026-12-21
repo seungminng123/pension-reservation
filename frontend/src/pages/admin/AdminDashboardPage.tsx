@@ -1,5 +1,9 @@
 ﻿import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import { getAdminReservationsByDate, getAdminRooms } from "@/api/admin";
@@ -13,7 +17,10 @@ import { LoadingRows, QueryError } from "@/components/admin/QueryFeedback";
 import Modal from "@/components/common/Modal";
 import { formatDate } from "@/utils/date";
 import { facilityState } from "@/utils/adminReservation";
+import DashboardOverview from "./DashboardOverview";
+
 export default function AdminDashboardPage() {
+  const client = useQueryClient();
   const [date, setDate] = useState(formatDate(new Date()));
   const [selected, setSelected] = useState<number | null>(null);
   const [facility, setFacility] = useState<number | null>(null);
@@ -53,6 +60,9 @@ export default function AdminDashboardPage() {
   const loading = rooms.isLoading || reservations.isLoading;
   const failed = rooms.isError || reservations.isError;
   const retry = () => {
+    void client.invalidateQueries({
+      queryKey: ["adminReservations", "dashboard"],
+    });
     void rooms.refetch();
     void reservations.refetch();
   };
@@ -65,10 +75,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">운영 현황</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            오늘의 이용 시설과 처리할 예약을 확인하세요.
-          </p>
+          <h2 className="text-2xl font-bold tracking-tight">오늘의 현황</h2>
         </div>
         <button
           type="button"
@@ -80,6 +87,8 @@ export default function AdminDashboardPage() {
           새로고침
         </button>
       </div>
+      <DashboardOverview onSelect={setSelected} />
+      <h3 className="text-xl font-bold">날짜별 객실과 평상</h3>
       <ReservationDateSelector
         date={date}
         onChange={(next) => {
