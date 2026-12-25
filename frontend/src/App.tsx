@@ -6,7 +6,7 @@ import PwaMetaManager from "@/components/common/PwaMetaManager";
 
 import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
 import AdminPricingPage from "@/pages/admin/AdminPricingPage";
-import AdminLayout from "@/pages/admin/AdminLayout";
+import AdminLayout, { AdminManagementPage } from "@/pages/admin/AdminLayout";
 import AdminLoginPage from "@/pages/admin/AdminLoginPage";
 import AdminReservationsPage from "@/pages/admin/AdminReservationsPage";
 import AdminRoomPricingPage from "@/pages/admin/AdminRoomPricingPage";
@@ -40,6 +40,7 @@ export default function App() {
         <Route element={<AdminProtectedRoute />}>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
+            <Route path="manage" element={<AdminManagementPage />} />
             <Route path="pricing" element={<AdminPricingPage />} />
 
             <Route path="reservations" element={<AdminReservationsPage />} />

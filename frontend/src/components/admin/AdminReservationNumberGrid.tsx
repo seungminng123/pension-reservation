@@ -62,56 +62,32 @@ export default function AdminReservationNumberGrid({
           번호를 눌러 예약 확인
         </span>
       </div>
-      <div
-        className={`grid ${compactMobile ? "gap-1 sm:gap-2" : "gap-2"} ${items[0]?.type === "ROOM" ? "grid-cols-4 lg:grid-cols-8" : "grid-cols-5 lg:grid-cols-10"}`}
-      >
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {sorted.map((item) => (
           <button
             key={item.roomId}
             type="button"
             onClick={() => onSelect(item.roomId)}
             aria-label={`${item.name}, ${statusLabels[item.status]}${item.remaining !== undefined ? `, 잔여 ${item.remaining}개` : ""}`}
-            className={`flex ${compactMobile ? "min-h-12 gap-0.5 py-1 sm:min-h-20 sm:gap-1 sm:py-2" : "min-h-20 gap-1 py-2"} min-w-0 flex-col items-center justify-center rounded-md border px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${statusStyles[item.status]}`}
+            className={`flex ${compactMobile ? "min-h-20 gap-1 py-2 sm:min-h-20 sm:gap-1 sm:py-2" : "min-h-20 gap-1 py-2"} min-w-0 flex-col items-center justify-center rounded-md border px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${statusStyles[item.status]}`}
           >
             <strong
-              className={`${compactMobile ? "text-sm sm:text-lg" : "text-lg"} tabular-nums`}
+              className={`${compactMobile ? "text-lg break-all" : "text-lg"} tabular-nums`}
             >
-              {item.name.match(/\d+/)?.[0] ?? item.name}
+              {item.name}
             </strong>
-            {compactMobile && (
-              <span className="text-[10px] sm:hidden">
-                {
-                  {
-                    AVAILABLE: "가능",
-                    PENDING: "대기",
-                    CONFIRMED: "확정",
-                    CANCEL_REQUESTED: "취소 요청",
-                    CANCELED: "취소",
-                    CLOSED: "판매 중지",
-                  }[item.status]
-                }
-              </span>
-            )}
-            <span
-              className={`${compactMobile ? "hidden sm:inline" : ""} text-[10px] sm:text-xs`}
-            >
+            <span className="text-base">
               {item.status === "PENDING"
                 ? "입금 대기"
                 : statusLabels[item.status]}
             </span>
-            {(item.stockCount ?? 1) > 1 && (
-              <span
-                className={`${compactMobile ? "hidden sm:inline" : ""} text-[10px]`}
-              >
+            {item.remaining !== undefined && (
+              <span className="text-base">
                 잔여 {item.remaining}/{item.stockCount}
               </span>
             )}
             {(item.reservationCount ?? 0) > 1 && (
-              <span
-                className={`${compactMobile ? "hidden sm:inline" : ""} text-[10px]`}
-              >
-                예약 {item.reservationCount}건
-              </span>
+              <span className="text-base">예약 {item.reservationCount}건</span>
             )}
           </button>
         ))}

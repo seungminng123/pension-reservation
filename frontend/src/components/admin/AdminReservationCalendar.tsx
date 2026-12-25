@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   getAdminReservationCalendar,
@@ -58,7 +58,7 @@ export default function AdminReservationCalendar({
       aria-label="월간 예약 현황"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:gap-y-3">
-        <div className="min-w-0 max-sm:[&_button]:h-8 max-sm:[&_button]:w-8 max-sm:[&_h3]:text-sm sm:col-span-2">
+        <div className="min-w-0 max-sm:[&_button]:h-11 max-sm:[&_button]:w-11 max-sm:[&_h3]:text-lg sm:col-span-2">
           <MonthNavigation
             month={month}
             onChange={(next) => {
@@ -69,19 +69,19 @@ export default function AdminReservationCalendar({
           />
         </div>
         <div
-          className="order-3 col-span-2 flex flex-wrap gap-3 text-xs sm:order-2 sm:col-span-1 sm:text-sm"
+          className="order-3 col-span-2 flex flex-wrap gap-3 text-base sm:order-2 sm:col-span-1 sm:text-sm"
           aria-label="월간 예약 상태 범례: 첫 번째 숫자는 확정, 두 번째 숫자는 대기"
         >
           <span className="inline-flex items-center gap-1">
             <span aria-hidden="true" className="text-green-700">
-              ●
+              ✓
             </span>
             <span className="sm:hidden">확정</span>
             <span className="hidden sm:inline">예약 확정</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <span aria-hidden="true" className="text-yellow-700">
-              ●
+              !
             </span>
             <span className="sm:hidden">대기</span>
             <span className="hidden sm:inline">입금 확인 대기</span>
@@ -95,7 +95,7 @@ export default function AdminReservationCalendar({
             setDate(formatDate(now));
             setSelectedFacility(null);
           }}
-          className="order-2 min-h-8 rounded-md border border-slate-300 px-2 text-xs sm:order-3 sm:min-h-11 sm:rounded-lg sm:px-3 sm:text-sm"
+          className="order-2 min-h-11 rounded-md border border-slate-300 px-2 text-base sm:order-3 sm:min-h-11 sm:rounded-lg sm:px-3 sm:text-sm"
         >
           오늘
         </button>
@@ -110,7 +110,7 @@ export default function AdminReservationCalendar({
             {["일", "월", "화", "수", "목", "금", "토"].map((day) => (
               <span
                 key={day}
-                className="py-2 text-center text-xs text-slate-500"
+                className="py-2 text-center text-base text-slate-500"
               >
                 {day}
               </span>
@@ -153,55 +153,36 @@ export default function AdminReservationCalendar({
                     setDate(day);
                     setSelectedFacility(null);
                   }}
-                  className={`flex min-h-10 min-w-0 flex-col items-stretch rounded-md border px-[3px] py-1 text-center sm:block sm:min-h-28 sm:px-2 sm:py-3 ${date === day ? "border-slate-900 bg-slate-100" : "border-transparent sm:border-slate-100"}`}
+                  className={`flex min-h-14 min-w-0 flex-col items-stretch rounded-md border px-[3px] py-1 text-center sm:block sm:min-h-28 sm:px-2 sm:py-3 ${date === day ? "border-slate-900 bg-slate-100" : "border-transparent sm:border-slate-100"}`}
                 >
                   <span
                     className={
-                      "mx-auto inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold sm:h-7 sm:w-7 sm:text-sm " +
+                      "mx-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-lg font-semibold " +
                       (day === today ? "bg-slate-900 text-white" : "")
                     }
                   >
                     {Number(day.slice(-2))}
                   </span>
-                  <span
-                    className={`${hasRoomReservation || hasPyeongsangReservation ? "block" : "hidden sm:block"} mt-1 text-[10px] leading-3 tabular-nums sm:mt-2 sm:space-y-1 sm:text-sm sm:leading-5`}
-                  >
+                  <span className="sm:hidden text-sm font-semibold">
+                    {roomConfirmed + pyeongsangConfirmed > 0 && (
+                      <span className="block text-green-800">
+                        ✓{roomConfirmed + pyeongsangConfirmed}
+                      </span>
+                    )}
+                    {roomPending + pyeongsangPending > 0 && (
+                      <span className="block text-yellow-900">
+                        !{roomPending + pyeongsangPending}
+                      </span>
+                    )}
+                  </span>
+                  <span className="hidden sm:block sm:mt-2 sm:space-y-1 sm:text-sm sm:leading-5">
                     {counts.map(
                       ({ label, confirmed, pending, visibleOnMobile }) => (
                         <span
                           key={label}
                           className={`${visibleOnMobile ? "block" : "hidden"} text-slate-600 sm:block sm:whitespace-nowrap sm:text-inherit`}
                         >
-                          <span className="block text-[9px] leading-3 tracking-tight [overflow-wrap:anywhere] sm:hidden">
-                            <span className="inline-block max-w-full">
-                              {label}{" "}
-                              <span
-                                className={`inline-block max-w-full ${
-                                  confirmed
-                                    ? "font-semibold text-green-700"
-                                    : "text-slate-500"
-                                }`}
-                              >
-                                {confirmed}예약
-                              </span>
-                            </span>{" "}
-                            {pending > 0 && (
-                              <span className="inline-block max-w-full">
-                                (
-                                <span
-                                  className={
-                                    pending
-                                      ? "font-semibold text-yellow-700"
-                                      : "text-slate-500"
-                                  }
-                                >
-                                  {pending}대기
-                                </span>
-                                )
-                              </span>
-                            )}
-                          </span>
-                          <span className="hidden sm:inline">
+                          <span>
                             <span className="hidden sm:inline">{label} </span>
                             <span
                               className={
@@ -314,7 +295,7 @@ export default function AdminReservationCalendar({
           ))}
         </div>
       ) : (
-        <p className="hidden py-5 text-sm text-slate-500 sm:block">
+        <p className="py-5 text-lg text-slate-600">
           해당 날짜에는 예약이 없습니다.
         </p>
       )}

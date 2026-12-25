@@ -10,7 +10,7 @@ export default function ReservationStatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-1 text-xs font-semibold ${statusStyles[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-1 text-base font-semibold ${statusStyles[status]}`}
     >
       <span aria-hidden="true">{status === "AVAILABLE" ? "○" : "●"}</span>
       {statusLabels[status]}
