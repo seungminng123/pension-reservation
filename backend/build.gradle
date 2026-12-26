@@ -19,6 +19,10 @@ repositories {
 }
 
 dependencies {
+    // Web Push 암호화와 VAPID 서명. 전송은 JDK HttpClient를 사용한다.
+    implementation('nl.martijndwars:web-push:5.1.2') { transitive = false }
+    implementation 'org.bitbucket.b_c:jose4j:0.9.6'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.83'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'

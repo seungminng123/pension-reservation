@@ -49,7 +49,7 @@ class ReservationPeriodPolicyTests {
         ReservationRepository reservations = mock(ReservationRepository.class);
         RoomRepository rooms = mock(RoomRepository.class);
         ReservationService service = new ReservationService(
-                reservations, rooms, mock(RoomDailyPriceService.class), policy
+                reservations, rooms, mock(RoomDailyPriceService.class), policy, event -> {}
         );
         when(rooms.findByIdForUpdate(1L)).thenReturn(Optional.of(room("ROOM")));
         when(rooms.findByIdForUpdate(2L)).thenReturn(Optional.of(room("PYEONGSANG")));

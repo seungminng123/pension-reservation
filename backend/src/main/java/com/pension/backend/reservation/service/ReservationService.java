@@ -1,5 +1,8 @@
 package com.pension.backend.reservation.service;
 
+import com.pension.backend.notification.ReservationPushEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
 import com.pension.backend.price.service.RoomDailyPriceService;
 import com.pension.backend.reservation.dto.*;
 import com.pension.backend.reservation.entity.PaymentMethod;
@@ -40,6 +43,7 @@ public class ReservationService {
 
     private final ReservationPeriodPolicy
             reservationPeriodPolicy;
+    private final ApplicationEventPublisher events;
 
     @Value("${reservation.deposit-amount}")
     private Long depositAmount;
@@ -179,9 +183,8 @@ public class ReservationService {
                         reservation
                 );
 
-        return new ReservationResponse(
-                savedReservation
-        );
+        events.publishEvent(new ReservationPushEvent("PENDING", savedReservation.getReservationId()));
+        return new ReservationResponse(savedReservation);
     }
 
     // 사용자 예약 조회
@@ -227,15 +230,17 @@ public class ReservationService {
                         );
 
         // 서버 시간대와 관계없이 한국 날짜를 기준으로 판단
+        boolean firstRequest = reservation.getStatus() != ReservationStatus.CANCEL_REQUESTED;
         reservation.requestCancel(
                 LocalDate.now(
                         ZoneId.of("Asia/Seoul")
                 )
         );
 
-        return new ReservationStatusResponse(
-                reservation
-        );
+        if (firstRequest) {
+            events.publishEvent(new ReservationPushEvent("CANCEL_REQUESTED", reservation.getReservationId()));
+        }
+        return new ReservationStatusResponse(reservation);
     }
 
     // 관리자 예약 목록

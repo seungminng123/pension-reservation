@@ -69,6 +69,12 @@ class AdminReservationSearchTests {
     private int port;
 
     @Test
+    void 관리자_인증_없이_알림_정보를_조회할_수_없다() throws Exception {
+        assertEquals(401, get("/api/v1/admin/alerts", null));
+        assertEquals(401, get("/api/v1/admin/push/key", null));
+    }
+
+    @Test
     void 토큰이_없으면_401을_반환한다() throws Exception {
         assertEquals(401, get(ADMIN_SEARCH, null));
         verifyNoInteractions(reservationService);

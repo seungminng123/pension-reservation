@@ -14,6 +14,7 @@ export default defineConfig({
       registerType: "autoUpdate",
 
       injectRegister: "auto",
+      workbox: { importScripts: ["/admin-push.js"] },
 
       // manifest는 사용자용 / 관리자용으로 직접 관리
       manifest: false,

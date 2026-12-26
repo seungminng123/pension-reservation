@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { adminLogin } from "@/api/admin";
 import { useAdminAuthStore } from "@/stores/adminAuth";
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
+  const status = useLocation().state?.status;
 
   const setAccessToken = useAdminAuthStore((state) => state.setAccessToken);
 
@@ -19,7 +20,11 @@ export default function AdminLoginPage() {
     onSuccess: (accessToken) => {
       setAccessToken(accessToken);
 
-      navigate("/admin", {
+      const target =
+        status === "PENDING" || status === "CANCEL_REQUESTED"
+          ? "/admin/reservations?status=" + status
+          : "/admin";
+      navigate(target, {
         replace: true,
       });
     },

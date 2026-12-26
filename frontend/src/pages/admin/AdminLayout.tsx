@@ -11,7 +11,9 @@
   WalletCards,
   Tags,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import AdminAlerts from "@/components/admin/AdminAlerts";
+import { disablePush } from "@/api/adminPush";
 import "./admin.css";
 import {
   Link,
@@ -32,7 +34,11 @@ const links = [
 
 const mobileLinks = [
   { to: "/admin", label: "홈", icon: House },
-  { to: "/admin/reservations?view=calendar", label: "달력", icon: CalendarDays },
+  {
+    to: "/admin/reservations?view=calendar",
+    label: "달력",
+    icon: CalendarDays,
+  },
   { to: "/admin/reservations", label: "예약", icon: ClipboardList },
   { to: "/admin/manage", label: "관리", icon: Settings },
 ];
@@ -97,6 +103,7 @@ export default function AdminLayout() {
   }, [location.pathname, location.search]);
   const client = useQueryClient();
   const logout = useAdminAuthStore((state) => state.logout);
+  const [loggingOut, setLoggingOut] = useState(false);
   useEffect(() => {
     document.title = "펜션 관리자";
     return () => {
@@ -106,14 +113,15 @@ export default function AdminLayout() {
   return (
     <div className="admin-shell min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex flex-wrap max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
             <h1 className="text-base font-bold sm:text-lg">펜션 관리자</h1>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
               예약 · 시설 · 정산 운영
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <AdminAlerts />
+          <div className="flex items-center gap-3">
             <NavLink
               to="/reservation?from=admin"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-sm font-semibold text-white"
@@ -124,7 +132,17 @@ export default function AdminLayout() {
             <button
               type="button"
               aria-label="로그아웃"
-              onClick={() => {
+              disabled={loggingOut}
+              onClick={async () => {
+                setLoggingOut(true);
+                try {
+                  await disablePush();
+                } catch {
+                  window.alert(
+                    "알림 해제를 확인하지 못했어요. 기기 설정에서 사이트 알림을 꺼 주세요.",
+                  );
+                }
+                sessionStorage.removeItem("adminSeenAlerts");
                 logout();
                 client.clear();
                 navigate("/admin/login", { replace: true });

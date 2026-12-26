@@ -37,6 +37,19 @@ class ReservationCancelRequestTests {
     @Mock
     private ReservationRepository repository;
 
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher events;
+
+    @Test
+    void 같은_취소_요청은_알림을_한번만_발행한다() {
+        Reservation item = reservation(today.plusDays(2));
+        requestCancel(item);
+        requestCancel(item);
+        org.mockito.Mockito.verify(events).publishEvent(
+                new com.pension.backend.notification.ReservationPushEvent("CANCEL_REQUESTED", item.getReservationId())
+        );
+    }
+
     @InjectMocks
     private ReservationService service;
 
@@ -160,6 +173,7 @@ class ReservationCancelRequestTests {
                 "테스트", "01000000000", "테스트", 2, 1,
                 checkIn, checkIn.plusDays(1), 80000L, 20000L
         );
+        org.springframework.test.util.ReflectionTestUtils.setField(reservation, "reservationId", 1L);
         when(repository.findByIdForUpdate(1L)).thenReturn(Optional.of(reservation));
         when(repository.findByReservationNumberAndPhoneNumberForUpdate("R1", "01000000000"))
                 .thenReturn(Optional.of(reservation));
