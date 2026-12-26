@@ -215,7 +215,7 @@ public class ReservationService {
     ) {
         Reservation reservation =
                 reservationRepository
-                        .findByReservationNumberAndPhoneNumber(
+                        .findByReservationNumberAndPhoneNumberForUpdate(
                                 reservationNumber,
                                 phoneNumber
                         )
@@ -297,7 +297,7 @@ public class ReservationService {
             String memo
     ) {
         Reservation reservation =
-                findReservation(
+                findReservationForUpdate(
                         reservationId
                 );
 
@@ -537,7 +537,7 @@ public class ReservationService {
             PaymentMethod paymentMethod
     ) {
         Reservation reservation =
-                findReservation(
+                findReservationForUpdate(
                         reservationId
                 );
 
@@ -557,7 +557,7 @@ public class ReservationService {
             Long reservationId
     ) {
         Reservation reservation =
-                findReservation(
+                findReservationForUpdate(
                         reservationId
                 );
 
@@ -575,7 +575,7 @@ public class ReservationService {
             Long reservationId
     ) {
         Reservation reservation =
-                findReservation(
+                findReservationForUpdate(
                         reservationId
                 );
 
@@ -669,6 +669,21 @@ public class ReservationService {
     ) {
         return reservationRepository
                 .findById(
+                        reservationId
+                )
+                .orElseThrow(
+                        () ->
+                                new IllegalArgumentException(
+                                        "예약 정보를 찾을 수 없습니다."
+                                )
+                );
+    }
+
+    private Reservation findReservationForUpdate(
+            Long reservationId
+    ) {
+        return reservationRepository
+                .findByIdForUpdate(
                         reservationId
                 )
                 .orElseThrow(

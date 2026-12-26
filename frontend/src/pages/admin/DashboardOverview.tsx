@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import { reservationRefresh } from "@/components/admin/useReservationDate";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronRight, Phone } from "lucide-react";
@@ -15,6 +16,7 @@ const tasks = [
 function TaskLink({ task }: { task: (typeof tasks)[number] }) {
   const [status, label, color] = task;
   const query = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservations", "dashboard", status],
     queryFn: () => searchAdminReservations({ status, size: 1 }),
     select: (result) => result.totalElements,
@@ -59,18 +61,18 @@ async function getGuests(today: string, direction: "checkIn" | "checkOut") {
   );
 }
 
-type Props = { onSelect: (id: number) => void };
+type Props = { today: string; onSelect: (id: number) => void };
 
-export default function DashboardOverview({ onSelect }: Props) {
+export default function DashboardOverview({ today, onSelect }: Props) {
   const [leaving, setLeaving] = useState(false);
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Seoul",
-  }).format(new Date());
+
   const arrivals = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservations", "dashboard", today, "checkIn"],
     queryFn: () => getGuests(today, "checkIn"),
   });
   const departures = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservations", "dashboard", today, "checkOut"],
     queryFn: () => getGuests(today, "checkOut"),
   });

@@ -6,6 +6,8 @@ import com.pension.backend.reservation.entity.ReservationStatus;
 import com.pension.backend.reservation.repository.ReservationRepository;
 import com.pension.backend.room.entity.Room;
 import com.pension.backend.settlement.service.SettlementService;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,6 +24,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -35,6 +39,51 @@ class ReservationCancelRequestTests {
 
     @InjectMocks
     private ReservationService service;
+
+    @Test
+    void 변경용_조회에_비관적_쓰기_잠금을_적용한다() throws NoSuchMethodException {
+        var byId = ReservationRepository.class.getMethod("findByIdForUpdate", Long.class);
+        var byGuest = ReservationRepository.class.getMethod(
+                "findByReservationNumberAndPhoneNumberForUpdate", String.class, String.class
+        );
+        assertEquals(LockModeType.PESSIMISTIC_WRITE, byId.getAnnotation(Lock.class).value());
+        assertEquals(LockModeType.PESSIMISTIC_WRITE, byGuest.getAnnotation(Lock.class).value());
+    }
+
+    @Test
+    void 취소_요청이_먼저_처리되면_확정할_수_없다() {
+        Reservation reservation = reservation(today.plusDays(2));
+        requestCancel(reservation);
+        assertThrows(IllegalStateException.class,
+                () -> service.confirmReservation(1L, PaymentMethod.CARD));
+        assertEquals(ReservationStatus.CANCEL_REQUESTED, reservation.getStatus());
+        verify(repository).findByReservationNumberAndPhoneNumberForUpdate("R1", "01000000000");
+        verify(repository).findByIdForUpdate(1L);
+    }
+
+    @Test
+    void 확정_후_취소_요청을_받아도_결제와_메모를_유지한다() {
+        Reservation reservation = reservation(today.plusDays(2));
+        service.confirmReservation(1L, PaymentMethod.CARD);
+        service.updateAdminMemo(1L, " 입금 확인 ");
+        requestCancel(reservation);
+        assertEquals(ReservationStatus.CANCEL_REQUESTED, reservation.getStatus());
+        service.rejectCancelRequest(1L);
+        assertEquals(ReservationStatus.CONFIRMED, reservation.getStatus());
+        assertEquals(PaymentMethod.CARD, reservation.getPaymentMethod());
+        assertEquals("입금 확인", reservation.getAdminMemo());
+        verify(repository, times(3)).findByIdForUpdate(1L);
+    }
+
+    @Test
+    void 취소된_예약은_뒤늦은_확정으로_복구되지_않는다() {
+        Reservation reservation = reservation(today.plusDays(2));
+        service.cancelReservation(1L);
+        assertThrows(IllegalStateException.class,
+                () -> service.confirmReservation(1L, PaymentMethod.CASH));
+        assertEquals(ReservationStatus.CANCELED, reservation.getStatus());
+        verify(repository, times(2)).findByIdForUpdate(1L);
+    }
 
     @Test
     void 확정된_예약의_취소_요청을_거절하면_확정으로_되돌린다() {
@@ -111,8 +160,8 @@ class ReservationCancelRequestTests {
                 "테스트", "01000000000", "테스트", 2, 1,
                 checkIn, checkIn.plusDays(1), 80000L, 20000L
         );
-        when(repository.findById(1L)).thenReturn(Optional.of(reservation));
-        when(repository.findByReservationNumberAndPhoneNumber("R1", "01000000000"))
+        when(repository.findByIdForUpdate(1L)).thenReturn(Optional.of(reservation));
+        when(repository.findByReservationNumberAndPhoneNumberForUpdate("R1", "01000000000"))
                 .thenReturn(Optional.of(reservation));
         return reservation;
     }

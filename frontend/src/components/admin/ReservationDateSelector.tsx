@@ -1,10 +1,12 @@
 ﻿import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatDate, isValidDate } from "@/utils/date";
+import { isValidDate } from "@/utils/date";
 import { shiftDate } from "@/utils/adminReservation";
 export default function ReservationDateSelector({
+  today,
   date,
   onChange,
 }: {
+  today: string;
   date: string;
   onChange: (date: string) => void;
 }) {
@@ -55,7 +57,7 @@ export default function ReservationDateSelector({
       </div>
       <button
         type="button"
-        onClick={() => onChange(formatDate(new Date()))}
+        onClick={() => onChange(today)}
         className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium"
       >
         오늘

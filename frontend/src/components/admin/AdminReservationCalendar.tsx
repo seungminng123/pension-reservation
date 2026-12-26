@@ -1,3 +1,7 @@
+import {
+  reservationRefresh,
+  useReservationDate,
+} from "@/components/admin/useReservationDate";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -21,25 +25,25 @@ export default function AdminReservationCalendar({
   initialDate?: string;
   onSelect: (id: number) => void;
 }) {
-  const [month, setMonth] = useState(() => {
-    const initial = initialDate
-      ? new Date(`${initialDate}T00:00:00`)
-      : new Date();
-    return new Date(initial.getFullYear(), initial.getMonth(), 1);
-  });
-  const [date, setDate] = useState(initialDate ?? formatDate(new Date()));
-  const today = formatDate(new Date());
+  const { date, today, setDate } = useReservationDate(initialDate);
+  const month = new Date(date.slice(0, 7) + "-01T00:00:00");
   const year = month.getFullYear();
   const monthNumber = month.getMonth() + 1;
   const calendar = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservationCalendar", year, monthNumber],
     queryFn: () => getAdminReservationCalendar(year, monthNumber),
   });
   const reservations = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservationsByDate", date],
     queryFn: () => getAdminReservationsByDate(date),
   });
-  const rooms = useQuery({ queryKey: ["adminRooms"], queryFn: getAdminRooms });
+  const rooms = useQuery({
+    ...reservationRefresh,
+    queryKey: ["adminRooms"],
+    queryFn: getAdminRooms,
+  });
   const [selectedFacility, setSelectedFacility] = useState<number | null>(null);
   const units = (rooms.data ?? []).map((room) => {
     const state = facilityState(room, reservations.data ?? []);
@@ -63,7 +67,7 @@ export default function AdminReservationCalendar({
             month={month}
             onChange={(next) => {
               setSelectedFacility(null);
-              setMonth(next);
+
               setDate(formatDate(next));
             }}
           />
@@ -90,9 +94,7 @@ export default function AdminReservationCalendar({
         <button
           type="button"
           onClick={() => {
-            const now = new Date();
-            setMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-            setDate(formatDate(now));
+            setDate(today);
             setSelectedFacility(null);
           }}
           className="order-2 min-h-11 rounded-md border border-slate-300 px-2 text-base sm:order-3 sm:min-h-11 sm:rounded-lg sm:px-3 sm:text-sm"

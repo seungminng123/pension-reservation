@@ -1,4 +1,4 @@
-﻿import type { RoomType } from "@/types/room";
+import type { RoomType } from "@/types/room";
 import {
   statusLabels,
   statusStyles,
@@ -10,6 +10,7 @@ export type ReservationUnitItem = {
   name: string;
   type: RoomType;
   status: FacilityStatus;
+  saleEnabled: boolean;
   remaining?: number;
   stockCount?: number;
   reservationCount?: number;
@@ -68,7 +69,7 @@ export default function AdminReservationNumberGrid({
             key={item.roomId}
             type="button"
             onClick={() => onSelect(item.roomId)}
-            aria-label={`${item.name}, ${statusLabels[item.status]}${item.remaining !== undefined ? `, 잔여 ${item.remaining}개` : ""}`}
+            aria-label={`${item.name}, ${!item.saleEnabled && item.status !== "CLOSED" ? `${statusLabels.CLOSED}, ` : ""}${statusLabels[item.status]}${item.remaining !== undefined ? `, 잔여 ${item.remaining}개` : ""}`}
             className={`flex ${compactMobile ? "min-h-20 gap-1 py-2 sm:min-h-20 sm:gap-1 sm:py-2" : "min-h-20 gap-1 py-2"} min-w-0 flex-col items-center justify-center rounded-md border px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${statusStyles[item.status]}`}
           >
             <strong
@@ -81,6 +82,11 @@ export default function AdminReservationNumberGrid({
                 ? "입금 대기"
                 : statusLabels[item.status]}
             </span>
+            {!item.saleEnabled && item.status !== "CLOSED" && (
+              <span className="rounded-md bg-slate-900 px-2 text-base font-bold text-white">
+                {statusLabels.CLOSED}
+              </span>
+            )}
             {item.remaining !== undefined && (
               <span className="text-base">
                 잔여 {item.remaining}/{item.stockCount}

@@ -1,4 +1,8 @@
-﻿import { useState } from "react";
+import {
+  reservationRefresh,
+  useReservationDate,
+} from "@/components/admin/useReservationDate";
+import { useState } from "react";
 import {
   keepPreviousData,
   useQuery,
@@ -15,25 +19,25 @@ import ReservationStatusBadge, {
 } from "@/components/admin/ReservationStatusBadge";
 import { LoadingRows, QueryError } from "@/components/admin/QueryFeedback";
 import Modal from "@/components/common/Modal";
-import { formatDate } from "@/utils/date";
+
 import { facilityState } from "@/utils/adminReservation";
 import DashboardOverview from "./DashboardOverview";
 
 export default function AdminDashboardPage() {
   const client = useQueryClient();
-  const [date, setDate] = useState(formatDate(new Date()));
+  const { date, setDate, today: seoulToday } = useReservationDate();
   const [selected, setSelected] = useState<number | null>(null);
   const [facility, setFacility] = useState<number | null>(null);
   const rooms = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminRooms"],
     queryFn: getAdminRooms,
-    refetchOnWindowFocus: true,
   });
   const reservations = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservationsByDate", date],
     queryFn: () => getAdminReservationsByDate(date),
     placeholderData: keepPreviousData,
-    refetchOnWindowFocus: true,
   });
   const stale = reservations.isPlaceholderData;
   const items = reservations.data ?? [];
@@ -43,7 +47,7 @@ export default function AdminDashboardPage() {
   });
   const available = units.reduce((sum, item) => sum + item.remaining, 0);
   const chosen = units.find((unit) => unit.roomId === facility);
-  const today = date === formatDate(new Date());
+  const today = date === seoulToday;
   const cards = [
     [today ? "오늘 전체 예약" : "선택일 전체 예약", items.length, "ALL"],
     [
@@ -87,9 +91,10 @@ export default function AdminDashboardPage() {
           새로고침
         </button>
       </div>
-      <DashboardOverview onSelect={setSelected} />
+      <DashboardOverview today={seoulToday} onSelect={setSelected} />
       <h3 className="text-xl font-bold">날짜별 객실과 평상</h3>
       <ReservationDateSelector
+        today={seoulToday}
         date={date}
         onChange={(next) => {
           setDate(next);

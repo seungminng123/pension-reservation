@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import { reservationRefresh } from "@/components/admin/useReservationDate";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { searchAdminReservations } from "@/api/admin";
@@ -31,6 +32,7 @@ function ReservationList({
   const [q, setQuery] = useState("");
   const params = { status, date, page, q };
   const { data, isError, refetch } = useQuery({
+    ...reservationRefresh,
     queryKey: ["adminReservations", "search", params],
     queryFn: () => searchAdminReservations(params),
   });

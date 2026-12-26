@@ -2,6 +2,8 @@ package com.pension.backend.reservation.repository;
 
 import com.pension.backend.reservation.entity.Reservation;
 import com.pension.backend.reservation.entity.ReservationStatus;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -65,6 +67,24 @@ public interface ReservationRepository
     findByReservationNumberAndPhoneNumber(
             String reservationNumber,
             String phoneNumber
+    );
+
+    // 상태와 메모 변경은 같은 예약 행을 잠근 뒤 최신 상태에서 처리한다.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Reservation r WHERE r.reservationId = :reservationId")
+    Optional<Reservation> findByIdForUpdate(
+            @Param("reservationId") Long reservationId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.reservationNumber = :reservationNumber
+              AND r.phoneNumber = :phoneNumber
+            """)
+    Optional<Reservation> findByReservationNumberAndPhoneNumberForUpdate(
+            @Param("reservationNumber") String reservationNumber,
+            @Param("phoneNumber") String phoneNumber
     );
 
     List<Reservation>
